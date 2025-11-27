@@ -39,7 +39,6 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void create() {
-        // Determine grid size based on window dimensions
         gridWidth = Gdx.graphics.getWidth() / tileSize;
         gridHeight = Gdx.graphics.getHeight() / tileSize;
 
@@ -54,14 +53,12 @@ public class Main extends ApplicationAdapter {
         font.setColor(Color.WHITE);
         font.getData().setScale(1.5f);
 
-        // Inicializa a cobra no centro
         snake.add(new int[]{gridWidth / 2, gridHeight / 2});
 
         spawnFood();
     }
 
     void spawnFood() {
-        // Evita spawnar comida na cobra
         boolean validPosition = false;
         while (!validPosition) {
             foodX = random.nextInt(gridWidth);
@@ -92,7 +89,7 @@ public class Main extends ApplicationAdapter {
             dirY = 0;
         }
 
-        // Reiniciar o jogo com R
+        // restart
         if (gameOver && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             resetGame();
         }
@@ -118,7 +115,7 @@ public class Main extends ApplicationAdapter {
         int newX = head[0] + dirX;
         int newY = head[1] + dirY;
 
-        // Verifica colisão com bordas
+
         if (newX < 0 || newX >= gridWidth || newY < 0 || newY >= gridHeight) {
             gameOver = true;
             if (score > highScore) {
@@ -127,7 +124,6 @@ public class Main extends ApplicationAdapter {
             return;
         }
 
-        // Verifica colisão com o próprio corpo
         for (int[] part : snake) {
             if (part[0] == newX && part[1] == newY) {
                 gameOver = true;
@@ -138,10 +134,8 @@ public class Main extends ApplicationAdapter {
             }
         }
 
-        // Adiciona nova cabeça
         snake.addFirst(new int[]{newX, newY});
 
-        // Verifica se comeu a comida
         if (newX == foodX && newY == foodY) {
             score += 1;
             spawnFood();
@@ -157,7 +151,6 @@ public class Main extends ApplicationAdapter {
             updateSnake(Gdx.graphics.getDeltaTime());
         }
 
-        // Limpa a tela com cor preta
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -166,17 +159,14 @@ public class Main extends ApplicationAdapter {
 
         shape.begin(ShapeRenderer.ShapeType.Filled);
 
-        // Desenha a comida
         shape.setColor(Color.RED);
         shape.rect(foodX * tileSize, foodY * tileSize, tileSize, tileSize);
 
-        // Desenha a cobra
         shape.setColor(Color.GREEN);
         for (int[] part : snake) {
             shape.rect(part[0] * tileSize, part[1] * tileSize, tileSize, tileSize);
         }
 
-        // Overlay de game over
         if (gameOver) {
             shape.setColor(1, 0, 0, 0.4f);
             shape.rect(0, 0, gridWidth * tileSize, gridHeight * tileSize);
@@ -184,24 +174,24 @@ public class Main extends ApplicationAdapter {
 
         shape.end();
 
-        // Desenha texto de pontuação
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
 
-        // Pontuação atual
+
         font.draw(batch, "Score: " + score, 1, gridHeight * tileSize - 10);
 
-        // Recorde
+
         if (highScore > 0) {
             font.draw(batch, "High Score: " + highScore, 10, gridHeight * tileSize - 35);
         }
 
-        // Mensagem de game over
+
         if (gameOver) {
             String gameOverText = "GAME OVER";
             String restartText = "Press R to Restart";
 
-            // Centraliza o texto
+
             float gameOverX = (gridWidth * tileSize - gameOverText.length() * 12) / 2;
             float restartX = (gridWidth * tileSize - restartText.length() * 10) / 2;
 
@@ -211,7 +201,7 @@ public class Main extends ApplicationAdapter {
             font.getData().setScale(1.2f);
             font.draw(batch, restartText, restartX, gridHeight * tileSize / 2 - 20);
 
-            font.getData().setScale(1.5f); // Volta ao tamanho normal
+            font.getData().setScale(1.5f); 
         }
 
         batch.end();
